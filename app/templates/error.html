@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="empty-state">
+  <p class="error-code"><span class="prompt" aria-hidden="true">&gt;</span> error</p>
+  <h1 class="page-title">that did not work</h1>
+  <p>{{ detail }}</p>
+  <div class="form-actions">
+    <a class="btn btn-primary" href="/">retry from the overview</a>
+    <a class="btn btn-quiet" href="/models">catalog</a>
+  </div>
+</section>
+{% endblock %}

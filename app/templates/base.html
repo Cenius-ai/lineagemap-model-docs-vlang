@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ (page_title ~ ' · ') if page_title else '' }}{{ product_name }}</title>
+  <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">skip to content</a>
+  <header class="topbar">
+    <a class="brand" href="{{ '/' if user else '/login' }}">
+      <span class="brand-mark" aria-hidden="true">$</span>
+      <span class="brand-name">lineagemap</span>
+      <span class="brand-sub">model&nbsp;docs</span>
+    </a>
+    {% if user %}
+    <nav class="nav" aria-label="Primary">
+      <a href="/" {% if active_nav == 'overview' %}aria-current="page"{% endif %}>overview</a>
+      <a href="/models" {% if active_nav == 'catalog' %}aria-current="page"{% endif %}>catalog</a>
+      <a href="/models/new">new model</a>
+    </nav>
+    <div class="account">
+      <span class="account-email" title="Signed in as">{{ user.email }}</span>
+      <form method="post" action="/logout" class="inline-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <button class="btn btn-quiet" type="submit">sign out</button>
+      </form>
+    </div>
+    {% else %}
+    <nav class="nav" aria-label="Account">
+      <a href="/login">sign in</a>
+      <a href="/signup">create account</a>
+    </nav>
+    {% endif %}
+  </header>
+
+  {% block filterbar %}{% endblock %}
+
+  <main id="main" class="canvas">
+    {% if message %}
+    <p class="flash" role="status"><span class="prompt" aria-hidden="true">&rsaquo;</span> {{ message }}</p>
+    {% endif %}
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="foot">
+    <span class="prompt" aria-hidden="true">&gt;</span>
+    {{ product_name }} · open-source warehouse model catalog
+  </footer>
+  <script src="/static/app.js" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Lineagemap Model Docs">
+  <rect width="32" height="32" rx="5" fill="#070d10"/>
+  <rect x="3" y="4" width="26" height="24" rx="3" fill="none" stroke="#282f33" stroke-width="1.5"/>
+  <path d="M8 11.5l4 4.5-4 4.5" fill="none" stroke="#00c8c0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M16 21h8" fill="none" stroke="#00c8c0" stroke-width="2" stroke-linecap="round"/>
+  <circle cx="16" cy="11.5" r="2" fill="#00c8c0"/>
+  <circle cx="24" cy="11.5" r="2" fill="#97a0a4"/>
+</svg>

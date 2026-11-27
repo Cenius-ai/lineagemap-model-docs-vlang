@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% macro status_badge(status) -%}
+{% if status == 'pass' %}<span class="status is-pass"><span class="dot" aria-hidden="true"></span>pass</span>
+{%- elif status == 'warn' %}<span class="status is-warn"><span class="dot" aria-hidden="true"></span>warn</span>
+{%- elif status == 'fail' %}<span class="status is-fail"><span class="dot" aria-hidden="true"></span>fail</span>
+{%- else %}<span class="status is-untested"><span class="dot" aria-hidden="true"></span>untested</span>{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/models">catalog</a> <span class="crumb-sep" aria-hidden="true">/</span> <span>{{ model.name }}</span>
+</nav>
+
+<section class="page-head detail-head">
+  <div class="detail-title">
+    <h1 class="page-title">{{ model.name }}<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="page-sub">{{ model.description or 'No description yet.' }}</p>
+    <p class="meta-line">
+      <span class="tag mono">{{ model.schema_name }}</span>
+      <span class="tag tag-mat" title="Materialization">{{ model.materialization }}</span>
+      <span class="muted">updated {{ model.updated_at | ago }}</span>
+      <span class="muted">{{ columns | length }} column{{ '' if columns | length == 1 else 's' }}</span>
+      <span class="muted">{{ tests | length }} test{{ '' if tests | length == 1 else 's' }}</span>
+    </p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-secondary" href="/models/{{ model.id }}/edit">edit model</a>
+    <a class="btn btn-danger-quiet" href="/models/{{ model.id }}/delete">delete</a>
+  </div>
+</section>
+
+<dl class="stat-strip compact">
+  <div class="stat">
+    <dt>tests passing</dt>
+    <dd class="stat-value is-pass">{{ counts.pass }}</dd>
+  </div>
+  <div class="stat">
+    <dt>tests warning</dt>
+    <dd class="stat-value {% if counts.warn %}is-warn{% endif %}">{{ counts.warn }}</dd>
+  </div>
+  <div class="stat">
+    <dt>tests failing</dt>
+    <dd class="stat-value {% if counts.fail %}is-fail{% endif %}">{{ counts.fail }}</dd>
+  </div>
+</dl>
+
+<section class="panel" aria-labelledby="columns-heading">
+  <div class="panel-head">
+    <h2 class="panel-title" id="columns-heading">columns</h2>
+    <span class="panel-meta">{{ columns | length }} total</span>
+  </div>
+  {% if columns %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">column</th>
+          <th scope="col">data type</th>
+          <th scope="col">description</th>
+          <th scope="col">test status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for column in columns %}
+        <tr>
+          <td class="mono">{{ column.name }}</td>
+          <td class="mono muted">{{ column.data_type }}</td>
+          <td class="desc-cell">{{ column.description or '—' }}</td>
+          <td>{{ status_badge(column.status) }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-line">No columns yet. <a href="/models/{{ model.id }}/edit">Add the first column</a>.</p>
+  {% endif %}
+</section>
+
+<section class="panel" aria-labelledby="tests-heading">
+  <div class="panel-head">
+    <h2 class="panel-title" id="tests-heading">test results</h2>
+    <span class="panel-meta">latest run per test</span>
+  </div>
+  {% if tests %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">test</th>
+          <th scope="col">column</th>
+          <th scope="col">status</th>
+          <th scope="col">last run</th>
+          <th scope="col">detail</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for test in tests %}
+        <tr>
+          <td class="mono">{{ test.test_name }}</td>
+          <td class="mono muted">{{ test.column_name or 'model' }}</td>
+          <td>{{ status_badge(test.status) }}</td>
+          <td class="muted">{{ test.executed_at | ago }}</td>
+          <td class="desc-cell">{{ test.message or '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty-line">No tests yet for this model.</p>
+  {% endif %}
+</section>
+
+<div class="lineage-grid">
+  <section class="panel" aria-labelledby="upstream-heading">
+    <div class="panel-head">
+      <h2 class="panel-title" id="upstream-heading">upstream <span class="count">{{ upstream | length }}</span></h2>
+    </div>
+    {% if upstream %}
+    <ul class="lineage-list">
+      {% for edge in upstream %}
+      <li>
+        <a href="/models/{{ edge.model_id }}">{{ edge.model_name }}</a>
+        <span class="mono muted">{{ edge.schema_name }}</span>
+        {% if edge.target_column %}
+        <span class="lineage-target">feeds <code>{{ edge.target_column }}</code></span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-line">No upstream models.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel" aria-labelledby="downstream-heading">
+    <div class="panel-head">
+      <h2 class="panel-title" id="downstream-heading">downstream <span class="count">{{ downstream | length }}</span></h2>
+    </div>
+    {% if downstream %}
+    <ul class="lineage-list">
+      {% for edge in downstream %}
+      <li>
+        <a href="/models/{{ edge.model_id }}">{{ edge.model_name }}</a>
+        <span class="mono muted">{{ edge.schema_name }}</span>
+        {% if edge.target_column %}
+        <span class="lineage-target">receives <code>{{ edge.target_column }}</code></span>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    {% else %}
+    <p class="empty-line">No downstream models.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/models">catalog</a> <span class="crumb-sep" aria-hidden="true">/</span>
+  <a href="/models/{{ model.id }}">{{ model.name }}</a> <span class="crumb-sep" aria-hidden="true">/</span>
+  <span>delete</span>
+</nav>
+
+<section class="page-head">
+  <h1 class="page-title"><span class="prompt" aria-hidden="true">&rsaquo;</span> delete <span class="title-strong">{{ model.name }}</span>?</h1>
+  <p class="page-sub">This removes the model from the catalog. It cannot be undone.</p>
+</section>
+
+<section class="panel confirm-panel">
+  {% if errors.form %}
+  <p class="form-error" role="alert">{{ errors.form }}</p>
+  {% endif %}
+  <h2 class="panel-title">also removed</h2>
+  <ul class="impact-list">
+    <li><strong>{{ impacts.columns }}</strong> column{{ '' if impacts.columns == 1 else 's' }}</li>
+    <li><strong>{{ impacts.tests }}</strong> test result{{ '' if impacts.tests == 1 else 's' }}</li>
+    <li><strong>{{ impacts.upstream_links }}</strong> upstream lineage link{{ '' if impacts.upstream_links == 1 else 's' }}</li>
+    <li><strong>{{ impacts.downstream_links }}</strong> downstream lineage link{{ '' if impacts.downstream_links == 1 else 's' }}</li>
+  </ul>
+  <form method="post" action="/models/{{ model.id }}/delete" class="form-actions">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="btn btn-destructive" data-submit>delete model</button>
+    <a class="btn btn-quiet" href="/models/{{ model.id }}">cancel</a>
+  </form>
+</section>
+{% endblock %}

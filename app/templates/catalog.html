@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block filterbar %}
+<div class="filterbar">
+  <form class="search-form" method="get" action="/models" role="search">
+    <label class="sr-only" for="catalog-search">Search models and columns</label>
+    <span class="prompt" aria-hidden="true">&gt;</span>
+    <input id="catalog-search" name="q" type="search" value="{{ query }}"
+           placeholder="search models and columns" autocomplete="off"
+           title="Search models and columns">
+    <button class="btn btn-primary" type="submit">search</button>
+    <kbd class="kbd" title="Press / to focus search">/</kbd>
+    {% if query %}<a class="btn btn-quiet" href="/models">clear search</a>{% endif %}
+  </form>
+  <p class="filter-meta">
+    catalog · {{ models | length }} model{{ '' if models | length == 1 else 's' }}{% if query %} matching &ldquo;{{ query }}&rdquo;{% endif %}
+    &middot; <a href="/models/new">new model</a>
+  </p>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1 class="page-title"><span class="prompt" aria-hidden="true">&rsaquo;</span> catalog<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="page-sub">Search matches model names and descriptions as well as column names and descriptions.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/models/new">new model</a>
+  </div>
+</section>
+
+{% if not total_models %}
+<section class="empty-state">
+  <h2 class="panel-title">the catalog is empty</h2>
+  <p>No models are documented yet. Create the first model to start mapping the warehouse.</p>
+  <a class="btn btn-primary" href="/models/new">create the first model</a>
+</section>
+{% elif not models %}
+<section class="empty-state">
+  <h2 class="panel-title">no models match &ldquo;{{ query }}&rdquo;</h2>
+  <p>Nothing in the catalog mentions that term, in a model or in a column.</p>
+  <a class="btn btn-primary" href="/models">clear search</a>
+</section>
+{% else %}
+<div class="table-wrap">
+  <table class="data-table catalog-table">
+    <thead>
+      <tr>
+        <th scope="col">model</th>
+        <th scope="col">schema</th>
+        <th scope="col" class="num">columns</th>
+        <th scope="col">description</th>
+        <th scope="col">updated</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for model in models %}
+      <tr>
+        <td class="model-cell">
+          <a href="/models/{{ model.id }}">{{ model.name }}</a>
+          <span class="tag tag-mat" title="Materialization">{{ model.materialization }}</span>
+          {% if model.matched_columns %}
+          <ul class="match-list" aria-label="Matching columns">
+            {% for column in model.matched_columns %}
+            <li><code>{{ column }}</code></li>
+            {% endfor %}
+          </ul>
+          {% endif %}
+        </td>
+        <td class="mono muted">{{ model.schema_name }}</td>
+        <td class="num">{{ model.column_count }}</td>
+        <td class="desc-cell">{{ model.description }}</td>
+        <td class="muted">{{ model.updated_at | ago }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

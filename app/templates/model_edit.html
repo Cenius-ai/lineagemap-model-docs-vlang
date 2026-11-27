@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="/models">catalog</a> <span class="crumb-sep" aria-hidden="true">/</span>
+  {% if mode == 'edit' %}<a href="/models/{{ model.id }}">{{ model.name }}</a> <span class="crumb-sep" aria-hidden="true">/</span> <span>edit</span>
+  {% else %}<span>new model</span>{% endif %}
+</nav>
+
+<section class="page-head">
+  <h1 class="page-title">
+    <span class="prompt" aria-hidden="true">&rsaquo;</span>
+    {% if mode == 'edit' %}edit <span class="title-strong">{{ model.name }}</span>{% else %}new model{% endif %}<span class="cursor" aria-hidden="true"></span>
+  </h1>
+  <p class="page-sub">Document the model, then add the columns it publishes.</p>
+</section>
+
+<form method="post" action="{{ form_action }}" class="stack" data-model-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+
+  {% if errors.form %}
+  <p class="form-error" role="alert">{{ errors.form }}</p>
+  {% endif %}
+
+  <div class="field-grid">
+    <div class="field">
+      <label for="model-name">model name</label>
+      <input id="model-name" name="name" type="text" value="{{ model.name }}"
+             autocomplete="off" spellcheck="false" autocapitalize="none"
+             aria-describedby="model-name-hint"
+             {% if errors.name %}aria-invalid="true"{% endif %}>
+      {% if errors.name %}
+      <p class="field-error">{{ errors.name }}</p>
+      {% else %}
+      <p class="hint" id="model-name-hint">convention: lowercase with underscores, e.g. fct_orders</p>
+      {% endif %}
+    </div>
+    <div class="field">
+      <label for="model-schema">schema</label>
+      <input id="model-schema" name="schema_name" type="text" value="{{ model.schema_name }}"
+             autocomplete="off" spellcheck="false" autocapitalize="none"
+             aria-describedby="model-schema-hint"
+             {% if errors.schema_name %}aria-invalid="true"{% endif %}>
+      {% if errors.schema_name %}
+      <p class="field-error">{{ errors.schema_name }}</p>
+      {% else %}
+      <p class="hint" id="model-schema-hint">warehouse schema, e.g. marts</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="field">
+    <label for="model-description">description</label>
+    <textarea id="model-description" name="description" rows="3"
+              aria-describedby="model-description-hint"
+              {% if errors.description %}aria-invalid="true"{% endif %}>{{ model.description }}</textarea>
+    {% if errors.description %}
+    <p class="field-error">{{ errors.description }}</p>
+    {% else %}
+    <p class="hint" id="model-description-hint">what the model contains and who reads it</p>
+    {% endif %}
+  </div>
+
+  <section class="panel" aria-labelledby="columns-edit-heading">
+    <div class="panel-head">
+      <h2 class="panel-title" id="columns-edit-heading">columns</h2>
+      <button type="button" class="btn btn-secondary btn-small" data-add-column>+ add column</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table edit-table">
+        <thead>
+          <tr>
+            <th scope="col">name</th>
+            <th scope="col">data type</th>
+            <th scope="col">description</th>
+            <th scope="col"><span class="sr-only">remove</span></th>
+          </tr>
+        </thead>
+        <tbody data-column-rows>
+          {% for column in columns %}
+          <tr class="column-row">
+            <td>
+              <input type="hidden" name="col_id" value="{{ column.id or '' }}">
+              <input class="cell-input" name="col_name" type="text" value="{{ column.name }}"
+                     aria-label="Column {{ loop.index }} name" autocomplete="off"
+                     spellcheck="false" autocapitalize="none"
+                     {% if errors.get('column_' ~ loop.index0) %}aria-invalid="true"{% endif %}>
+              {% if errors.get('column_' ~ loop.index0) %}
+              <p class="field-error">{{ errors.get('column_' ~ loop.index0) }}</p>
+              {% endif %}
+            </td>
+            <td>
+              <select class="cell-input" name="col_type" aria-label="Column {{ loop.index }} data type">
+                {% for type in data_types %}
+                <option value="{{ type }}" {% if type == column.data_type %}selected{% endif %}>{{ type }}</option>
+                {% endfor %}
+              </select>
+            </td>
+            <td>
+              <input class="cell-input" name="col_description" type="text"
+                     value="{{ column.description }}" aria-label="Column {{ loop.index }} description"
+                     autocomplete="off">
+            </td>
+            <td>
+              <button type="button" class="btn btn-quiet btn-small" data-remove-column
+                      aria-label="Remove column {{ loop.index }}">remove</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="hint">Blank rows are ignored. Removing a column also removes its test results.</p>
+  </section>
+
+  <div class="form-actions">
+    <button type="submit" class="btn btn-primary" data-submit>save model</button>
+    <a class="btn btn-quiet" href="{{ '/models/' ~ model.id if mode == 'edit' else '/models' }}">cancel</a>
+  </div>
+</form>
+
+<template id="column-row-template">
+  <tr class="column-row">
+    <td>
+      <input type="hidden" name="col_id" value="">
+      <input class="cell-input" name="col_name" type="text" value="" aria-label="Column name"
+             placeholder="column_name" autocomplete="off" spellcheck="false" autocapitalize="none">
+    </td>
+    <td>
+      <select class="cell-input" name="col_type" aria-label="Column data type">
+        {% for type in data_types %}
+        <option value="{{ type }}">{{ type }}</option>
+        {% endfor %}
+      </select>
+    </td>
+    <td>
+      <input class="cell-input" name="col_description" type="text" value=""
+             aria-label="Column description" placeholder="what this column holds" autocomplete="off">
+    </td>
+    <td>
+      <button type="button" class="btn btn-quiet btn-small" data-remove-column
+              aria-label="Remove column">remove</button>
+    </td>
+  </tr>
+</template>
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/model_edit.js" defer></script>
+{% endblock %}

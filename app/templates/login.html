@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="auth-wrap">
+  <div class="auth-card">
+    <h1 class="auth-title"><span class="prompt" aria-hidden="true">$</span> sign in<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="auth-lede">Browse the warehouse catalog, follow lineage, and check test results.</p>
+
+    {% if expired %}
+    <p class="form-note" role="status">
+      Your session expired. Sign in again{% if next_url != '/' %} to continue to <code>{{ next_url }}</code>{% endif %}.
+    </p>
+    {% elif next_url != '/' %}
+    <p class="form-note" role="status">Sign in to continue to <code>{{ next_url }}</code>.</p>
+    {% endif %}
+
+    {% if errors.form %}
+    <p class="form-error" role="alert">{{ errors.form }}</p>
+    {% endif %}
+
+    <form method="post" action="/login" class="stack">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="field">
+        <label for="login-email">email or username</label>
+        <input id="login-email" name="email" type="text" autocomplete="username"
+               inputmode="email" spellcheck="false" autocapitalize="none"
+               value="{{ form.email }}" {% if errors.form %}aria-invalid="true"{% endif %} required>
+      </div>
+      <div class="field">
+        <label for="login-password">password</label>
+        <div class="input-with-action">
+          <input id="login-password" name="password" type="password"
+                 autocomplete="current-password" required>
+          <button type="button" class="btn btn-quiet btn-small" data-toggle-password="login-password"
+                  aria-pressed="false">show</button>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary btn-block" data-submit>sign in</button>
+    </form>
+
+    <div class="demo-hint">
+      <p><span class="prompt" aria-hidden="true">&rsaquo;</span> Demo: <code>{{ demo_email }}</code> / <code>{{ demo_password }}</code></p>
+      <button type="button" class="btn btn-quiet btn-small" data-demo-fill
+              data-email="{{ demo_email }}" data-password="{{ demo_password }}">fill demo credentials</button>
+    </div>
+
+    <p class="auth-alt">No account yet? <a href="/signup">Create one</a>.</p>
+  </div>
+</section>
+{% endblock %}

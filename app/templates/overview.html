@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block filterbar %}
+<div class="filterbar">
+  <form class="search-form" method="get" action="/models" role="search">
+    <label class="sr-only" for="quick-search">Search models and columns</label>
+    <span class="prompt" aria-hidden="true">&gt;</span>
+    <input id="quick-search" name="q" type="search" placeholder="search models and columns"
+           autocomplete="off" title="Search models and columns" value="">
+    <button class="btn btn-primary" type="submit">search</button>
+    <kbd class="kbd" title="Press / to focus search">/</kbd>
+  </form>
+  <p class="filter-meta">catalog · {{ stats.models }} models · {{ stats.columns }} columns</p>
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="page-head">
+  <div>
+    <h1 class="page-title"><span class="prompt" aria-hidden="true">&rsaquo;</span> overview<span class="cursor" aria-hidden="true"></span></h1>
+    <p class="page-sub">Every model in the warehouse, its lineage, and the tests that guard it.</p>
+  </div>
+  <div class="head-actions">
+    <a class="btn btn-primary" href="/models/new">new model</a>
+    <a class="btn btn-secondary" href="/models">browse catalog</a>
+  </div>
+</section>
+
+{% if stats.models %}
+<dl class="stat-strip">
+  <div class="stat">
+    <dt>models</dt>
+    <dd class="stat-value">{{ stats.models }}</dd>
+  </div>
+  <div class="stat">
+    <dt>columns</dt>
+    <dd class="stat-value">{{ stats.columns }}</dd>
+  </div>
+  <div class="stat">
+    <dt>tests passing</dt>
+    <dd class="stat-value is-pass">{{ stats.passing }}</dd>
+  </div>
+  <div class="stat">
+    <dt>tests failing</dt>
+    <dd class="stat-value {% if stats.failing %}is-fail{% endif %}">{{ stats.failing }}</dd>
+  </div>
+</dl>
+
+<section class="panel" aria-labelledby="recent-heading">
+  <div class="panel-head">
+    <h2 class="panel-title" id="recent-heading">recently updated</h2>
+    <a class="panel-link" href="/models">all models &rarr;</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th scope="col">model</th>
+          <th scope="col">schema</th>
+          <th scope="col" class="num">columns</th>
+          <th scope="col">updated</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for model in recent %}
+        <tr>
+          <td><a href="/models/{{ model.id }}">{{ model.name }}</a>
+            <span class="tag tag-mat" title="Materialization">{{ model.materialization }}</span></td>
+          <td class="mono muted">{{ model.schema_name }}</td>
+          <td class="num">{{ model.column_count }}</td>
+          <td class="muted">{{ model.updated_at | ago }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% else %}
+<section class="empty-state">
+  <h2 class="panel-title">the catalog is empty</h2>
+  <p>No models are documented yet. Create the first model to start mapping the warehouse.</p>
+  <a class="btn btn-primary" href="/models/new">create the first model</a>
+</section>
+{% endif %}
+{% endblock %}
