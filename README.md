@@ -44,7 +44,7 @@ See [`INSTALL.md`](INSTALL.md) for full setup and usage instructions.
 
 ## Architecture
 
-`./install.sh` gets you from a fresh clone to a running instance with sample data in a single step. The V codebase (66 files) is self-contained — no external services needed to evaluate it. Top-level layout: `app/`, `tests/`. Full setup details: [`INSTALL.md`](INSTALL.md).
+`./install.sh` gets you from a fresh clone to a running instance with sample data in a single step. The V codebase (54 files) is self-contained — no external services needed to evaluate it. Top-level layout: `app/`, `tests/`. Full setup details: [`INSTALL.md`](INSTALL.md).
 
 ## Usage guide
 
